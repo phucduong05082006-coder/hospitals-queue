@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tra cứu số thứ tự — Bệnh viện ABC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/animations.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="index.html" class="brand">
+      <span class="brand__mark"><span data-icon="stethoscope"></span></span>
+      <span class="brand__text">
+        <span class="brand__name">BỆNH VIỆN ABC</span>
+        <span class="brand__tag">Hệ thống lấy số khám bệnh</span>
+      </span>
+    </a>
+    <nav class="nav" id="mainNav">
+      <a href="index.html" class="nav__link">Trang chủ</a>
+      <a href="index.html#wizard" class="nav__link">Lấy số</a>
+      <a href="lookup.html" class="nav__link is-active">Tra cứu số</a>
+      <a href="display.html" class="nav__link">Màn hình hàng đợi</a>
+      <a href="login.html" class="nav__link">Đăng nhập</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Đổi giao diện sáng/tối"><span data-icon="moon"></span></button>
+      <button class="icon-btn nav-toggle" id="navToggle" aria-label="Mở menu"><span data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container" style="max-width:640px;">
+    <div class="section__head" style="display:block;text-align:center;">
+      <span class="eyebrow">Tra cứu số thứ tự</span>
+      <h2 class="section__title">Theo dõi số của bạn</h2>
+      <p class="section__desc">Nhập số thứ tự hoặc số điện thoại đã dùng khi lấy số.</p>
+    </div>
+
+    <div class="card card--pad">
+      <form id="lookupForm">
+        <div class="field">
+          <label for="lkNumber">Số thứ tự</label>
+          <input type="text" id="lkNumber" placeholder="VD: A023" />
+        </div>
+        <div class="field">
+          <label for="lkPhone">Số điện thoại</label>
+          <input type="tel" id="lkPhone" placeholder="VD: 0912345678" />
+        </div>
+        <span class="field__error" id="lookupError" style="display:block;margin-bottom:12px;"></span>
+        <button type="submit" class="btn btn--primary btn--block btn--lg"><span data-icon="search" class="icon"></span> TRA CỨU</button>
+      </form>
+    </div>
+
+    <div id="lookupResult" style="display:none;margin-top:24px;">
+      <div class="ticket-wrap">
+        <div class="ticket anim-pop-in">
+          <div class="ticket__hospital">Số của bạn</div>
+          <div class="ticket__number" id="rNumber">—</div>
+          <div class="ticket__rows">
+            <div class="ticket__row"><span>Đang gọi</span><span id="rCalling">—</span></div>
+            <div class="ticket__row"><span>Còn</span><span id="rAhead">—</span></div>
+            <div class="ticket__row"><span>Thời gian chờ dự kiến</span><span id="rWait">—</span></div>
+            <div class="ticket__row"><span>Trạng thái</span><span id="rStatus">—</span></div>
+            <div class="ticket__row"><span>Khoa</span><span id="rDept">—</span></div>
+            <div class="ticket__row"><span>Phòng</span><span id="rRoom">—</span></div>
+          </div>
+          <div class="ticket__actions no-print">
+            <button class="btn btn--danger" id="btnCancelTicket"><span data-icon="x" class="icon"></span> HỦY SỐ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="lookupEmpty" class="empty-state" style="display:none;">
+      <span data-icon="ticket"></span>
+      <div class="empty-state__title">Không tìm thấy số thứ tự phù hợp</div>
+      <p>Vui lòng kiểm tra lại số thứ tự hoặc số điện thoại đã nhập.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer"><div class="container">© 2026 Bệnh viện ABC — Hệ thống lấy số khám bệnh.</div></footer>
+
+<script src="js/storage.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/notification.js"></script>
+<script src="js/app.js"></script>
+<script src="js/lookup.js"></script>
+</body>
+</html>

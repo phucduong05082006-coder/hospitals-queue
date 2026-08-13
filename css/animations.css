@@ -1,0 +1,79 @@
+/* ==========================================================================
+   animations.css — shared keyframes, kept subtle and purposeful
+   ========================================================================== */
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.9); }
+  60%  { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes toastShrink {
+  from { width: 100%; }
+  to   { width: 0%; }
+}
+
+@keyframes skeletonLoading {
+  0%   { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { text-shadow: 0 0 18px rgba(127,224,196,0.5), 0 0 46px rgba(127,224,196,0.22); }
+  50%      { text-shadow: 0 0 30px rgba(127,224,196,0.85), 0 0 70px rgba(127,224,196,0.4); }
+}
+
+@keyframes numberFlip {
+  0%   { opacity: 0; transform: translateY(-16px) scale(0.94); filter: blur(2px); }
+  60%  { opacity: 1; transform: translateY(2px) scale(1.02); filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ringFlash {
+  0%   { box-shadow: 0 0 0 0 rgba(46, 158, 117, 0.5); }
+  100% { box-shadow: 0 0 0 22px rgba(46, 158, 117, 0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+.anim-fade-in { animation: fadeIn var(--transition-med) both; }
+.anim-pop-in { animation: popIn 320ms cubic-bezier(.34,1.56,.64,1) both; }
+.anim-flip { animation: numberFlip 420ms cubic-bezier(.2,.8,.2,1) both; }
+.anim-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
+.anim-ring-flash { animation: ringFlash 900ms ease-out; }
+.anim-shake { animation: shake 420ms ease; }
+
+.spinner {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2.5px solid rgba(255,255,255,0.35); border-top-color: #fff;
+  animation: spin 700ms linear infinite; display: inline-block;
+}
+.spinner--ink { border-color: var(--c-line); border-top-color: var(--c-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

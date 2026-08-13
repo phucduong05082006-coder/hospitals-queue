@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bệnh viện ABC — Hệ thống lấy số khám bệnh</title>
+<meta name="description" content="Lấy số khám bệnh nhanh chóng, theo dõi hàng đợi và giảm thời gian chờ tại Bệnh viện ABC." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/animations.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+<!-- ============================= HEADER ============================= -->
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="index.html" class="brand">
+      <span class="brand__mark"><span data-icon="stethoscope"></span></span>
+      <span class="brand__text">
+        <span class="brand__name">BỆNH VIỆN ABC</span>
+        <span class="brand__tag">Hệ thống lấy số khám bệnh</span>
+      </span>
+    </a>
+    <nav class="nav" id="mainNav">
+      <a href="index.html" class="nav__link is-active">Trang chủ</a>
+      <a href="#wizard" class="nav__link" data-scroll="wizard">Lấy số</a>
+      <a href="lookup.html" class="nav__link">Tra cứu số</a>
+      <a href="display.html" class="nav__link">Màn hình hàng đợi</a>
+      <a href="login.html" class="nav__link">Đăng nhập</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Đổi giao diện sáng/tối" title="Sáng / Tối"><span data-icon="moon"></span></button>
+      <button class="icon-btn nav-toggle" id="navToggle" aria-label="Mở menu"><span data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================= HERO ============================= -->
+<section class="hero">
+  <div class="container hero__grid">
+    <div>
+      <span class="hero__eyebrow">Nhanh chóng · Minh bạch · Tin cậy</span>
+      <h1 class="hero__title">HỆ THỐNG LẤY SỐ<br><span>KHÁM BỆNH</span></h1>
+      <p class="hero__desc">Lấy số nhanh chóng – Theo dõi hàng đợi – Giảm thời gian chờ. Chọn khoa, nhập thông tin và nhận số thứ tự chỉ trong một phút.</p>
+      <div class="hero__actions">
+        <button class="btn btn--primary btn--lg" id="btnTakeNumber">LẤY SỐ NGAY</button>
+        <a href="lookup.html" class="btn btn--outline btn--lg">TRA CỨU SỐ</a>
+      </div>
+    </div>
+    <div class="board anim-fade-in">
+      <div class="board__label">Đang phục vụ</div>
+      <div class="board__number anim-glow" id="heroCallingNumber">A—</div>
+      <div class="board__sub">
+        <span>Phòng khám <b id="heroCallingRoom">—</b></span>
+        <span id="heroClock">--:--:--</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats-row" id="quickStats">
+      <div class="card stat-card stat-card--amber">
+        <div class="stat-card__top"><span class="stat-card__label">Đang chờ</span><span class="stat-card__icon"><span data-icon="users"></span></span></div>
+        <div class="stat-card__value" id="statWaiting">0</div>
+      </div>
+      <div class="card stat-card stat-card--blue">
+        <div class="stat-card__top"><span class="stat-card__label">Đang khám</span><span class="stat-card__icon"><span data-icon="clock"></span></span></div>
+        <div class="stat-card__value" id="statServing">0</div>
+      </div>
+      <div class="card stat-card stat-card--green">
+        <div class="stat-card__top"><span class="stat-card__label">Đã hoàn thành</span><span class="stat-card__icon"><span data-icon="check"></span></span></div>
+        <div class="stat-card__value" id="statCompleted">0</div>
+      </div>
+      <div class="card stat-card stat-card--gray">
+        <div class="stat-card__top"><span class="stat-card__label">Khoa hoạt động</span><span class="stat-card__icon"><span data-icon="building"></span></span></div>
+        <div class="stat-card__value" id="statDepts">0</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= DEPARTMENT PREVIEW ============================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <span class="eyebrow">Các khoa khám</span>
+        <h2 class="section__title">Chọn khoa phù hợp với bạn</h2>
+        <p class="section__desc">Xem số người đang chờ và thời gian chờ dự kiến theo thời gian thực.</p>
+      </div>
+    </div>
+    <div class="dept-grid" id="deptPreviewGrid"></div>
+  </div>
+</section>
+
+<!-- ============================= TAKE A NUMBER WIZARD ============================= -->
+<section class="section" id="wizard">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <span class="eyebrow">Lấy số khám bệnh</span>
+        <h2 class="section__title">Thực hiện theo 4 bước</h2>
+      </div>
+    </div>
+
+    <div class="steps-bar" id="stepsBar">
+      <div class="steps-bar__step is-active" data-step="1"><span class="steps-bar__num">1</span> Chọn khoa</div>
+      <div class="steps-bar__sep"></div>
+      <div class="steps-bar__step" data-step="2"><span class="steps-bar__num">2</span> Chọn dịch vụ</div>
+      <div class="steps-bar__sep"></div>
+      <div class="steps-bar__step" data-step="3"><span class="steps-bar__num">3</span> Thông tin</div>
+      <div class="steps-bar__sep"></div>
+      <div class="steps-bar__step" data-step="4"><span class="steps-bar__num">4</span> Xác nhận</div>
+    </div>
+
+    <!-- Step 1: Department -->
+    <div class="wizard-panel is-active" data-panel="1">
+      <div class="dept-grid" id="wizardDeptGrid"></div>
+    </div>
+
+    <!-- Step 2: Service -->
+    <div class="wizard-panel" data-panel="2">
+      <div class="card card--pad">
+        <h3 style="margin-bottom:16px;font-size:16px;font-weight:800;">Chọn loại dịch vụ — <span id="selectedDeptName" style="color:var(--c-primary)"></span></h3>
+        <div class="radio-cards" id="serviceGrid"></div>
+        <div style="display:flex;gap:12px;margin-top:24px;">
+          <button class="btn btn--ghost" data-back="1"><span data-icon="arrow-left"></span> QUAY LẠI</button>
+          <button class="btn btn--primary" id="btnToStep3" disabled>TIẾP TỤC <span data-icon="arrow-right"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Patient info -->
+    <div class="wizard-panel" data-panel="3">
+      <div class="card card--pad">
+        <h3 style="margin-bottom:16px;font-size:16px;font-weight:800;">Thông tin bệnh nhân</h3>
+        <form id="patientForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="fFullName">Họ và tên *</label>
+              <input type="text" id="fFullName" name="fullName" placeholder="Nguyễn Văn A" autocomplete="name" />
+              <span class="field__error" data-error-for="fFullName"></span>
+            </div>
+            <div class="field">
+              <label for="fDob">Ngày sinh *</label>
+              <input type="date" id="fDob" name="dob" />
+              <span class="field__error" data-error-for="fDob"></span>
+            </div>
+            <div class="field">
+              <label for="fPhone">Số điện thoại *</label>
+              <input type="tel" id="fPhone" name="phone" placeholder="09xxxxxxxx" autocomplete="tel" />
+              <span class="field__error" data-error-for="fPhone"></span>
+            </div>
+            <div class="field">
+              <label for="fCccd">Số CCCD *</label>
+              <input type="text" id="fCccd" name="cccd" placeholder="012345678901" />
+              <span class="field__error" data-error-for="fCccd"></span>
+            </div>
+            <div class="field">
+              <label for="fGender">Giới tính *</label>
+              <select id="fGender" name="gender">
+                <option value="">— Chọn —</option>
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+              </select>
+              <span class="field__error" data-error-for="fGender"></span>
+            </div>
+            <div class="field">
+              <label for="fPatientCode">Mã bệnh nhân (nếu có)</label>
+              <input type="text" id="fPatientCode" name="patientCode" placeholder="BN00001" />
+            </div>
+            <div class="field field--full">
+              <label for="fVisitType">Hình thức khám *</label>
+              <select id="fVisitType" name="visitType">
+                <option value="">— Chọn —</option>
+                <option value="Trực tiếp">Trực tiếp tại quầy</option>
+                <option value="Online">Đặt trước online</option>
+              </select>
+              <span class="field__error" data-error-for="fVisitType"></span>
+            </div>
+            <div class="field field--full">
+              <label for="fNote">Ghi chú</label>
+              <textarea id="fNote" name="note" placeholder="Triệu chứng, yêu cầu đặc biệt..."></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <button type="button" class="btn btn--ghost" data-back="2"><span data-icon="arrow-left"></span> QUAY LẠI</button>
+            <button type="submit" class="btn btn--primary">TIẾP TỤC <span data-icon="arrow-right"></span></button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Step 4: Confirm -->
+    <div class="wizard-panel" data-panel="4">
+      <div class="card card--pad" style="max-width:480px;margin:0 auto;">
+        <h3 style="margin-bottom:16px;font-size:16px;font-weight:800;text-align:center;">THÔNG TIN KHÁM</h3>
+        <div class="ticket__rows" id="confirmRows"></div>
+        <div style="display:flex;gap:12px;margin-top:24px;">
+          <button class="btn btn--ghost" data-back="3"><span data-icon="arrow-left"></span> QUAY LẠI</button>
+          <button class="btn btn--accent" id="btnConfirmTicket">XÁC NHẬN LẤY SỐ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result: Ticket -->
+    <div class="wizard-panel" data-panel="5">
+      <div class="ticket-wrap">
+        <div class="ticket anim-pop-in" id="printArea">
+          <div class="ticket__hospital">Bệnh viện ABC</div>
+          <div class="ticket__label">Số thứ tự</div>
+          <div class="ticket__number" id="ticketNumber">A000</div>
+          <div class="ticket__rows">
+            <div class="ticket__row"><span>Khoa</span><span id="ticketDept">—</span></div>
+            <div class="ticket__row"><span>Dịch vụ</span><span id="ticketService">—</span></div>
+            <div class="ticket__row"><span>Số đang gọi</span><span id="ticketCalling">—</span></div>
+            <div class="ticket__row"><span>Số người phía trước</span><span id="ticketAhead">—</span></div>
+            <div class="ticket__row"><span>Thời gian chờ dự kiến</span><span id="ticketWait">—</span></div>
+            <div class="ticket__row"><span>Ngày</span><span id="ticketDate">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="ticket__actions no-print" style="max-width:380px;margin:0 auto;">
+        <button class="btn btn--outline" id="btnPrintTicket"><span data-icon="print"></span> IN PHIẾU</button>
+        <button class="btn btn--outline" id="btnDownloadTicket"><span data-icon="download"></span> TẢI PHIẾU</button>
+      </div>
+      <div style="max-width:380px;margin:12px auto 0;">
+        <a href="lookup.html" class="btn btn--primary btn--block no-print">THEO DÕI HÀNG ĐỢI</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">© 2026 Bệnh viện ABC — Hệ thống lấy số khám bệnh. Đây là bản demo giao diện, không dùng cho dữ liệu y tế thật.</div>
+</footer>
+
+<script src="js/storage.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/notification.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/app.js"></script>
+<script src="js/patient.js"></script>
+</body>
+</html>

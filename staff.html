@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bảng điều khiển nhân viên — Bệnh viện ABC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/animations.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+<div class="sidebar-scrim" id="sidebarScrim"></div>
+<div class="dash-shell">
+  <aside class="dash-sidebar" id="dashSidebar">
+    <a href="index.html" class="brand" style="margin-bottom:12px;">
+      <span class="brand__mark"><span data-icon="stethoscope"></span></span>
+      <span class="brand__text"><span class="brand__name">BỆNH VIỆN ABC</span><span class="brand__tag">Nhân viên</span></span>
+    </a>
+    <a class="dash-sidebar__link is-active" data-tab="overview"><span data-icon="bar-chart" class="icon icon--sm"></span> Tổng quan</a>
+    <a class="dash-sidebar__link" data-tab="calling"><span data-icon="phone-call" class="icon icon--sm"></span> Gọi số</a>
+    <a class="dash-sidebar__link" data-tab="queue"><span data-icon="users" class="icon icon--sm"></span> Hàng đợi hiện tại</a>
+    <a class="dash-sidebar__link" data-tab="patients"><span data-icon="ticket" class="icon icon--sm"></span> Bệnh nhân</a>
+    <a class="dash-sidebar__link" data-tab="history"><span data-icon="clock" class="icon icon--sm"></span> Lịch sử</a>
+    <div class="dash-sidebar__section-label">Khác</div>
+    <a href="display.html" target="_blank" class="dash-sidebar__link"><span data-icon="building" class="icon icon--sm"></span> Màn hình hàng đợi</a>
+    <a href="#" class="dash-sidebar__link" id="btnLogout" style="margin-top:auto;"><span data-icon="logout" class="icon icon--sm"></span> Đăng xuất</a>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <div>
+        <div class="dash-topbar__title" id="pageTitle">Tổng quan hàng đợi</div>
+        <div class="dash-topbar__meta">Cập nhật theo thời gian thực</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="icon-btn" id="themeToggle" aria-label="Đổi giao diện sáng/tối"><span data-icon="moon"></span></button>
+        <button class="icon-btn" id="navToggleDash" aria-label="Mở menu" style="display:none;"><span data-icon="menu"></span></button>
+        <div class="user-chip">
+          <span class="user-chip__avatar" id="userAvatar">NV</span>
+          <span><span class="user-chip__name" id="userName">—</span><br><span class="user-chip__role" id="userRole">—</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= OVERVIEW ================= -->
+    <div class="tab-panel is-active" data-tab-panel="overview">
+      <div class="stats-row" id="staffStats">
+        <div class="card stat-card stat-card--amber"><div class="stat-card__top"><span class="stat-card__label">Đang chờ</span><span class="stat-card__icon">${''}<span data-icon="users"></span></span></div><div class="stat-card__value" id="sOvWaiting">0</div></div>
+        <div class="card stat-card stat-card--blue"><div class="stat-card__top"><span class="stat-card__label">Đang khám</span><span class="stat-card__icon"><span data-icon="clock"></span></span></div><div class="stat-card__value" id="sOvServing">0</div></div>
+        <div class="card stat-card stat-card--green"><div class="stat-card__top"><span class="stat-card__label">Hoàn thành hôm nay</span><span class="stat-card__icon"><span data-icon="check"></span></span></div><div class="stat-card__value" id="sOvCompleted">0</div></div>
+        <div class="card stat-card stat-card--gray"><div class="stat-card__top"><span class="stat-card__label">Đã bỏ qua</span><span class="stat-card__icon"><span data-icon="x"></span></span></div><div class="stat-card__value" id="sOvSkipped">0</div></div>
+      </div>
+      <div class="section__head" style="margin-top:32px;">
+        <div><span class="eyebrow">Theo khoa</span><h2 class="section__title" style="font-size:18px;">Hàng đợi theo khoa</h2></div>
+      </div>
+      <div class="dept-grid" id="staffDeptGrid"></div>
+    </div>
+
+    <!-- ================= CALLING ================= -->
+    <div class="tab-panel" data-tab-panel="calling">
+      <div class="toolbar">
+        <label style="font-weight:700;font-size:13px;color:var(--c-ink-2);">Khoa đang trực:</label>
+        <select class="select-filter" id="activeDeptSelect"></select>
+        <label style="font-weight:700;font-size:13px;color:var(--c-ink-2);">Phòng:</label>
+        <select class="select-filter" id="activeRoomSelect"></select>
+        <button class="icon-btn" id="soundToggle" title="Bật/tắt âm thanh"><span data-icon="volume"></span></button>
+      </div>
+
+      <div class="call-panel">
+        <div class="board call-board">
+          <div class="call-board__now-label">ĐANG PHỤC VỤ</div>
+          <div class="call-board__number anim-glow" id="cbNumber">— — —</div>
+          <div class="call-board__room" id="cbRoom">PHÒNG —</div>
+          <div class="call-board__next"><span>SỐ TIẾP THEO</span><span id="cbNext">—</span></div>
+        </div>
+
+        <div class="card card--pad">
+          <h3 style="font-size:14px;font-weight:800;margin-bottom:16px;">Điều khiển gọi số</h3>
+          <div class="call-controls">
+            <button class="btn btn--primary" id="btnCallNext"><span data-icon="phone-call" class="icon"></span> GỌI SỐ TIẾP THEO</button>
+            <button class="btn btn--outline" id="btnRecall"><span data-icon="refresh-ccw" class="icon"></span> GỌI LẠI</button>
+            <button class="btn btn--outline" id="btnSkip"><span data-icon="skip-forward" class="icon"></span> BỎ QUA</button>
+            <button class="btn btn--accent" id="btnComplete"><span data-icon="check" class="icon"></span> HOÀN THÀNH</button>
+          </div>
+          <div style="margin-top:20px;">
+            <label style="font-weight:700;font-size:13px;color:var(--c-ink-2);display:block;margin-bottom:6px;">Gọi số cụ thể</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="callSpecificInput" placeholder="VD: A027" style="flex:1;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--c-line);background:var(--c-surface);color:var(--c-ink);" />
+              <button class="btn btn--ghost" id="btnCallSpecific">GỌI SỐ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= QUEUE TABLE ================= -->
+    <div class="tab-panel" data-tab-panel="queue">
+      <div class="toolbar">
+        <div class="search-box"><span data-icon="search" class="icon"></span><input type="text" id="queueSearch" placeholder="Tìm theo tên, số, SĐT..." /></div>
+        <select class="select-filter" id="queueDeptFilter"><option value="">Tất cả khoa</option></select>
+        <select class="select-filter" id="queueStatusFilter">
+          <option value="">Tất cả trạng thái</option>
+          <option value="waiting">Waiting</option><option value="calling">Calling</option>
+          <option value="serving">Serving</option><option value="completed">Completed</option>
+          <option value="skipped">Skipped</option><option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="queueTable">
+          <thead><tr><th>STT</th><th>Bệnh nhân</th><th>Khoa</th><th>Dịch vụ</th><th>Thời gian</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="queueTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= PATIENTS (view) ================= -->
+    <div class="tab-panel" data-tab-panel="patients">
+      <div class="toolbar">
+        <div class="search-box"><span data-icon="search" class="icon"></span><input type="text" id="patientSearch" placeholder="Tìm theo mã, tên, SĐT, CCCD..." /></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Mã BN</th><th>Họ tên</th><th>Ngày sinh</th><th>SĐT</th><th>Giới tính</th></tr></thead>
+          <tbody id="patientTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= HISTORY ================= -->
+    <div class="tab-panel" data-tab-panel="history">
+      <div class="toolbar">
+        <div class="search-box"><span data-icon="search" class="icon"></span><input type="text" id="historySearch" placeholder="Tìm theo số, tên..." /></div>
+        <select class="select-filter" id="historyStatusFilter">
+          <option value="">Tất cả trạng thái</option>
+          <option value="completed">Completed</option><option value="skipped">Skipped</option><option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Số</th><th>Bệnh nhân</th><th>Khoa</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/notification.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/queue.js"></script>
+<script src="js/staff.js"></script>
+</body>
+</html>

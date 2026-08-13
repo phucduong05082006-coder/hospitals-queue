@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Đăng nhập — Bệnh viện ABC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/animations.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+<div class="auth-shell">
+  <div class="card auth-card anim-pop-in">
+    <div class="brand__mark auth-card__logo" style="margin:0 auto 16px;"><span data-icon="stethoscope"></span></div>
+    <h1 style="font-size:20px;font-weight:800;margin-bottom:4px;">Đăng nhập hệ thống</h1>
+    <p style="color:var(--c-ink-2);font-size:13.5px;margin-bottom:24px;">Dành cho nhân viên và quản trị viên bệnh viện</p>
+
+    <div class="role-switch" id="roleSwitch">
+      <button type="button" class="is-active" data-role="staff">Nhân viên</button>
+      <button type="button" data-role="admin">Quản trị viên</button>
+    </div>
+
+    <form id="loginForm" style="text-align:left;">
+      <div class="field">
+        <label for="loginUsername">Tên đăng nhập</label>
+        <input type="text" id="loginUsername" placeholder="admin / staff" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Mật khẩu</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <span class="field__error" id="loginError" style="display:block;margin-bottom:12px;"></span>
+      <button type="submit" class="btn btn--primary btn--block btn--lg"><span data-icon="log-in" class="icon"></span> ĐĂNG NHẬP</button>
+    </form>
+
+    <div class="demo-hint">
+      <b>Tài khoản demo</b><br/>
+      Quản trị viên — username: <b>admin</b> / mật khẩu: <b>123456</b><br/>
+      Nhân viên — username: <b>staff</b> / mật khẩu: <b>123456</b>
+    </div>
+
+    <a href="index.html" class="nav__link" style="display:inline-block;margin-top:16px;font-size:13px;">← Về trang chủ</a>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/notification.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+(() => {
+  const roleButtons = Utils.qsa('#roleSwitch button');
+  let role = 'staff';
+  roleButtons.forEach(btn => btn.addEventListener('click', () => {
+    role = btn.dataset.role;
+    roleButtons.forEach(b => b.classList.toggle('is-active', b === btn));
+    document.getElementById('loginUsername').value = role;
+    document.getElementById('loginPassword').value = '';
+  }));
+
+  document.getElementById('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    const errorEl = document.getElementById('loginError');
+    if (!username || !password) {
+      errorEl.textContent = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu';
+      return;
+    }
+    const session = Auth.login(username, password);
+    if (!session) {
+      errorEl.textContent = 'Sai tên đăng nhập hoặc mật khẩu';
+      return;
+    }
+    errorEl.textContent = '';
+    NotifyUI.toast(`Xin chào ${session.displayName}!`, 'success', 1400);
+    setTimeout(() => {
+      window.location.href = session.role === 'admin' ? 'admin.html' : 'staff.html';
+    }, 500);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bảng điều khiển quản trị — Bệnh viện ABC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/animations.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+<div class="sidebar-scrim" id="sidebarScrim"></div>
+<div class="dash-shell">
+  <aside class="dash-sidebar" id="dashSidebar">
+    <a href="index.html" class="brand" style="margin-bottom:12px;">
+      <span class="brand__mark"><span data-icon="stethoscope"></span></span>
+      <span class="brand__text"><span class="brand__name">BỆNH VIỆN ABC</span><span class="brand__tag">Quản trị viên</span></span>
+    </a>
+    <a class="dash-sidebar__link is-active" data-tab="overview"><span data-icon="bar-chart" class="icon icon--sm"></span> Tổng quan</a>
+    <a class="dash-sidebar__link" data-tab="departments"><span data-icon="building" class="icon icon--sm"></span> Quản lý khoa</a>
+    <a class="dash-sidebar__link" data-tab="rooms"><span data-icon="door-open" class="icon icon--sm"></span> Quản lý phòng</a>
+    <a class="dash-sidebar__link" data-tab="patients"><span data-icon="users" class="icon icon--sm"></span> Bệnh nhân</a>
+    <a class="dash-sidebar__link" data-tab="history"><span data-icon="clock" class="icon icon--sm"></span> Lịch sử</a>
+    <a class="dash-sidebar__link" data-tab="statistics"><span data-icon="bar-chart" class="icon icon--sm"></span> Thống kê</a>
+    <a class="dash-sidebar__link" data-tab="settings"><span data-icon="settings" class="icon icon--sm"></span> Cài đặt</a>
+    <div class="dash-sidebar__section-label">Khác</div>
+    <a href="staff.html" class="dash-sidebar__link"><span data-icon="phone-call" class="icon icon--sm"></span> Bảng gọi số</a>
+    <a href="display.html" target="_blank" class="dash-sidebar__link"><span data-icon="ticket" class="icon icon--sm"></span> Màn hình hàng đợi</a>
+    <a href="#" class="dash-sidebar__link" id="btnLogout" style="margin-top:auto;"><span data-icon="logout" class="icon icon--sm"></span> Đăng xuất</a>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <div>
+        <div class="dash-topbar__title" id="pageTitle">Tổng quan hệ thống</div>
+        <div class="dash-topbar__meta">Toàn quyền quản trị</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="icon-btn" id="themeToggle" aria-label="Đổi giao diện sáng/tối"><span data-icon="moon"></span></button>
+        <button class="icon-btn" id="navToggleDash" aria-label="Mở menu" style="display:none;"><span data-icon="menu"></span></button>
+        <div class="user-chip">
+          <span class="user-chip__avatar" id="userAvatar">AD</span>
+          <span><span class="user-chip__name" id="userName">—</span><br><span class="user-chip__role" id="userRole">—</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= OVERVIEW ================= -->
+    <div class="tab-panel is-active" data-tab-panel="overview">
+      <div class="stats-row" id="adOvStats">
+        <div class="card stat-card stat-card--blue"><div class="stat-card__top"><span class="stat-card__label">Tổng bệnh nhân</span><span class="stat-card__icon"><span data-icon="users"></span></span></div><div class="stat-card__value" id="aTotalPatients">0</div></div>
+        <div class="card stat-card stat-card--amber"><div class="stat-card__top"><span class="stat-card__label">Đang chờ</span><span class="stat-card__icon"><span data-icon="clock"></span></span></div><div class="stat-card__value" id="aWaiting">0</div></div>
+        <div class="card stat-card stat-card--green"><div class="stat-card__top"><span class="stat-card__label">Đã hoàn thành</span><span class="stat-card__icon"><span data-icon="check"></span></span></div><div class="stat-card__value" id="aCompleted">0</div></div>
+        <div class="card stat-card stat-card--gray"><div class="stat-card__top"><span class="stat-card__label">Lượt TB / ngày</span><span class="stat-card__icon"><span data-icon="bar-chart"></span></span></div><div class="stat-card__value" id="aAvgPerDay">0</div></div>
+      </div>
+      <div class="section__head" style="margin-top:32px;"><div><span class="eyebrow">Theo khoa</span><h2 class="section__title" style="font-size:18px;">Tình trạng các khoa</h2></div></div>
+      <div class="dept-grid" id="adDeptGrid"></div>
+    </div>
+
+    <!-- ================= DEPARTMENTS ================= -->
+    <div class="tab-panel" data-tab-panel="departments">
+      <div class="toolbar">
+        <div class="search-box"><span data-icon="search" class="icon"></span><input type="text" id="deptSearch" placeholder="Tìm khoa..." /></div>
+        <button class="btn btn--primary" id="btnAddDept"><span data-icon="plus" class="icon"></span> THÊM KHOA</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Mã</th><th>Khoa</th><th>Phòng</th><th>TG khám TB</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="deptTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= ROOMS ================= -->
+    <div class="tab-panel" data-tab-panel="rooms">
+      <div class="toolbar">
+        <div class="search-box"><span data-icon="search" class="icon"></span><input type="text" id="roomSearch" placeholder="Tìm phòng..." /></div>
+        <button class="btn btn--primary" id="btnAddRoom"><span data-icon="plus" class="icon"></span> THÊM PHÒNG</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Phòng</th><th>Khoa</th><th>Số nhân viên</th><th>Thao tác</th></tr></thead>
+          <tbody id="roomTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= PATIENTS ================= -->
+    <div class="tab-panel" data-tab-panel="patients">
+      <div class="toolbar">
+        <div class="search-box"><span data-icon="search" class="icon"></span><input type="text" id="aPatientSearch" placeholder="Tìm theo mã, tên, SĐT, CCCD..." /></div>
+        <button class="btn btn--primary" id="btnAddPatient"><span data-icon="plus" class="icon"></span> THÊM BỆNH NHÂN</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Mã BN</th><th>Họ tên</th><th>Ngày sinh</th><th>SĐT</th><th>Giới tính</th><th>Thao tác</th></tr></thead>
+          <tbody id="aPatientTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= HISTORY ================= -->
+    <div class="tab-panel" data-tab-panel="history">
+      <div class="toolbar">
+        <div class="search-box"><span data-icon="search" class="icon"></span><input type="text" id="aHistorySearch" placeholder="Tìm theo số, tên..." /></div>
+        <select class="select-filter" id="aHistoryDeptFilter"><option value="">Tất cả khoa</option></select>
+        <select class="select-filter" id="aHistoryStatusFilter">
+          <option value="">Tất cả trạng thái</option>
+          <option value="completed">Completed</option><option value="skipped">Skipped</option><option value="cancelled">Cancelled</option>
+        </select>
+        <button class="btn btn--outline" id="btnExportHistoryCsv"><span data-icon="download" class="icon"></span> XUẤT CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Số</th><th>Bệnh nhân</th><th>Khoa</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+          <tbody id="aHistoryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= STATISTICS ================= -->
+    <div class="tab-panel" data-tab-panel="statistics">
+      <div class="stats-row" id="statSummary" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+        <div class="card stat-card stat-card--blue"><div class="stat-card__top"><span class="stat-card__label">TG chờ TB</span><span class="stat-card__icon"><span data-icon="clock"></span></span></div><div class="stat-card__value" id="statAvgWait">0 phút</div></div>
+        <div class="card stat-card stat-card--green"><div class="stat-card__top"><span class="stat-card__label">Khoa đông nhất</span><span class="stat-card__icon"><span data-icon="building"></span></span></div><div class="stat-card__value" id="statTopDept" style="font-size:18px;">—</div></div>
+        <div class="card stat-card stat-card--amber"><div class="stat-card__top"><span class="stat-card__label">Khung giờ đông nhất</span><span class="stat-card__icon"><span data-icon="clock"></span></span></div><div class="stat-card__value" id="statTopHour" style="font-size:18px;">—</div></div>
+      </div>
+      <div class="card card--pad" style="margin-bottom:20px;">
+        <h3 style="font-size:14px;font-weight:800;margin-bottom:12px;">Bệnh nhân theo khoa</h3>
+        <canvas id="chartByDept" height="220"></canvas>
+      </div>
+      <div class="card card--pad" style="margin-bottom:20px;">
+        <h3 style="font-size:14px;font-weight:800;margin-bottom:12px;">Lượt khám theo khung giờ</h3>
+        <canvas id="chartByHour" height="220"></canvas>
+      </div>
+      <div class="card card--pad">
+        <h3 style="font-size:14px;font-weight:800;margin-bottom:12px;">Tỉ lệ trạng thái</h3>
+        <canvas id="chartStatus" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- ================= SETTINGS ================= -->
+    <div class="tab-panel" data-tab-panel="settings">
+      <div class="card card--pad" style="margin-bottom:20px;max-width:640px;">
+        <h3 style="font-size:14px;font-weight:800;margin-bottom:16px;">Âm thanh gọi số</h3>
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:10px;font-weight:700;">
+            <input type="checkbox" id="settingSoundEnabled" style="width:18px;height:18px;" /> Bật âm thanh gọi số
+          </label>
+        </div>
+        <div class="field">
+          <label for="settingVolume">Âm lượng</label>
+          <input type="range" id="settingVolume" min="0" max="1" step="0.1" />
+        </div>
+      </div>
+
+      <div class="card card--pad" style="margin-bottom:20px;max-width:640px;">
+        <h3 style="font-size:14px;font-weight:800;margin-bottom:16px;">Dữ liệu hệ thống</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn--outline" id="btnExportJson"><span data-icon="download" class="icon"></span> EXPORT JSON</button>
+          <button class="btn btn--outline" id="btnImportJson"><span data-icon="upload" class="icon"></span> IMPORT JSON</button>
+          <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
+        </div>
+      </div>
+
+      <div class="card card--pad" style="max-width:640px;border-color:var(--c-danger);">
+        <h3 style="font-size:14px;font-weight:800;margin-bottom:8px;color:var(--c-danger);">Vùng nguy hiểm</h3>
+        <p style="font-size:13px;color:var(--c-ink-2);margin-bottom:16px;">Reset dữ liệu hệ thống sẽ xóa toàn bộ dữ liệu demo và tạo lại dữ liệu mẫu ban đầu.</p>
+        <button class="btn btn--danger" id="btnResetSystem"><span data-icon="refresh-ccw" class="icon"></span> RESET DỮ LIỆU HỆ THỐNG</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Reusable form modal template -->
+<template id="formModalTemplate">
+  <div class="modal-backdrop">
+    <div class="modal-card modal-card--form">
+      <h3 class="modal-card__title"></h3>
+      <div class="modal-card__form-body"></div>
+      <div class="modal-card__actions">
+        <button class="btn btn--ghost" data-action="cancel">HỦY</button>
+        <button class="btn btn--primary" data-action="save">LƯU</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script src="js/storage.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/notification.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/queue.js"></script>
+<script src="js/statistics.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
